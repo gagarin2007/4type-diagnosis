@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>4タイプ診断</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', Meiryo, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            padding: 30px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 1.8em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 0.9em;
+        }
+
+        .intro {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+
+        .intro p {
+            color: #555;
+            line-height: 1.8;
+            margin-bottom: 10px;
+        }
+
+        .intro ul {
+            margin-left: 20px;
+            color: #555;
+        }
+
+        .intro li {
+            margin: 5px 0;
+        }
+
+        .start-btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2em;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .start-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transition: width 0.3s ease;
+        }
+
+        .question-number {
+            text-align: center;
+            color: #888;
+            margin-bottom: 10px;
+            font-size: 0.9em;
+        }
+
+        .question {
+            font-size: 1.2em;
+            color: #333;
+            text-align: center;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            padding: 15px 20px;
+            background: #f8f9fa;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: left;
+        }
+
+        .option-btn:hover {
+            border-color: #667eea;
+            background: #f0f2ff;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .result-type {
+            text-align: center;
+            padding: 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 16px;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .result-type h2 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .result-type .type-subtitle {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .result-description {
+            margin-bottom: 30px;
+        }
+
+        .result-description h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+
+        .result-description p {
+            color: #555;
+            line-height: 1.8;
+            margin-bottom: 15px;
+        }
+
+        .traits {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .trait-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        .trait-card h4 {
+            color: #667eea;
+            margin-bottom: 8px;
+            font-size: 0.9em;
+        }
+
+        .trait-card p {
+            color: #555;
+            font-size: 0.9em;
+            line-height: 1.5;
+        }
+
+        .score-chart {
+            margin-bottom: 30px;
+        }
+
+        .score-chart h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .score-bar {
+            margin-bottom: 10px;
+        }
+
+        .score-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 0.9em;
+            color: #555;
+        }
+
+        .score-track {
+            height: 10px;
+            background: #e0e0e0;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .score-fill {
+            height: 100%;
+            border-radius: 5px;
+            transition: width 0.5s ease;
+        }
+
+        .score-fill.commander { background: #e74c3c; }
+        .score-fill.attention { background: #f39c12; }
+        .score-fill.analyst { background: #3498db; }
+        .score-fill.idealist { background: #27ae60; }
+
+        .retry-btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background: #f8f9fa;
+            color: #667eea;
+            border: 2px solid #667eea;
+            border-radius: 10px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .retry-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+            .container {
+                padding: 20px;
+            }
+            h1 {
+                font-size: 1.5em;
+            }
+            .traits {
+                grid-template-columns: 1fr;
+            }
+            .result-type h2 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="start-screen">
+            <h1>4タイプ診断</h1>
+            <p class="subtitle">あなたの性格タイプを診断します</p>
+
+            <div class="intro">
+                <p>この診断は、人の性格を4つのタイプに分類するものです。</p>
+                <ul>
+                    <li><strong>司令型</strong> - リーダーシップと結果を重視</li>
+                    <li><strong>注目型</strong> - 人との繋がりと楽しさを重視</li>
+                    <li><strong>法則型</strong> - 論理と分析を重視</li>
+                    <li><strong>理想型</strong> - こだわりと完成度を重視</li>
+                </ul>
+                <p style="margin-top: 15px;">12問の質問に直感で答えてください。</p>
+            </div>
+
+            <button class="start-btn" onclick="startQuiz()">診断を始める</button>
+        </div>
+
+        <div id="quiz-screen" class="hidden">
+            <div class="progress-bar">
+                <div class="progress" id="progress"></div>
+            </div>
+            <p class="question-number" id="question-number"></p>
+            <p class="question" id="question"></p>
+            <div class="options" id="options"></div>
+        </div>
+
+        <div id="result-screen" class="hidden">
+            <div class="result-type" id="result-type">
+                <h2 id="result-title"></h2>
+                <p class="type-subtitle" id="result-subtitle"></p>
+            </div>
+
+            <div class="result-description" id="result-description"></div>
+
+            <div class="traits" id="traits"></div>
+
+            <div class="score-chart">
+                <h3>各タイプのスコア</h3>
+                <div id="score-bars"></div>
+            </div>
+
+            <button class="retry-btn" onclick="retry()">もう一度診断する</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                q: "グループで何かを決めるとき、あなたはどうしますか？",
+                options: [
+                    { text: "自分が主導して決めたい", type: "commander" },
+                    { text: "みんなの意見を聞いて盛り上げたい", type: "attention" },
+                    { text: "論理的に最善の選択肢を分析したい", type: "analyst" },
+                    { text: "自分の理想に合う方向に進めたい", type: "idealist" }
+                ]
+            },
+            {
+                q: "仕事や作業で最も重視することは？",
+                options: [
+                    { text: "成果・結果を出すこと", type: "commander" },
+                    { text: "周りからの評価や反応", type: "attention" },
+                    { text: "効率性と合理性", type: "analyst" },
+                    { text: "自分なりの完成度", type: "idealist" }
+                ]
+            },
+            {
+                q: "失敗したとき、どう考えることが多いですか？",
+                options: [
+                    { text: "次は必ず成功させる", type: "commander" },
+                    { text: "周りにどう思われたか気になる", type: "attention" },
+                    { text: "何が原因だったか分析する", type: "analyst" },
+                    { text: "自分の理想とのギャップに落ち込む", type: "idealist" }
+                ]
+            },
+            {
+                q: "休日の過ごし方として理想的なのは？",
+                options: [
+                    { text: "目標に向かって何かを達成する", type: "commander" },
+                    { text: "友人と楽しく過ごす", type: "attention" },
+                    { text: "興味のあることを調べたり学んだりする", type: "analyst" },
+                    { text: "趣味や好きなことにじっくり没頭する", type: "idealist" }
+                ]
+            },
+            {
+                q: "人から言われて最も嬉しい言葉は？",
+                options: [
+                    { text: "「頼りになる」「さすが」", type: "commander" },
+                    { text: "「面白い」「一緒にいると楽しい」", type: "attention" },
+                    { text: "「詳しいね」「論理的だね」", type: "analyst" },
+                    { text: "「こだわりがすごい」「センスがいい」", type: "idealist" }
+                ]
+            },
+            {
+                q: "困っている人を見かけたとき、どうしますか？",
+                options: [
+                    { text: "具体的な解決策を提示する", type: "commander" },
+                    { text: "まず話を聞いて共感する", type: "attention" },
+                    { text: "状況を整理して客観的にアドバイスする", type: "analyst" },
+                    { text: "自分だったらどうするか考えて伝える", type: "idealist" }
+                ]
+            },
+            {
+                q: "新しいことを始めるとき、何を重視しますか？",
+                options: [
+                    { text: "成功の可能性と得られる成果", type: "commander" },
+                    { text: "楽しそうかどうか、仲間がいるかどうか", type: "attention" },
+                    { text: "理論や仕組みを理解してから始める", type: "analyst" },
+                    { text: "自分の興味や価値観に合っているか", type: "idealist" }
+                ]
+            },
+            {
+                q: "チームで作業するとき、あなたの役割は？",
+                options: [
+                    { text: "指示を出してまとめる役", type: "commander" },
+                    { text: "雰囲気を明るくするムードメーカー", type: "attention" },
+                    { text: "情報を集めて分析する参謀役", type: "analyst" },
+                    { text: "自分の担当を黙々とこなす職人役", type: "idealist" }
+                ]
+            },
+            {
+                q: "自分の意見が否定されたとき、どう感じますか？",
+                options: [
+                    { text: "悔しい、見返してやりたい", type: "commander" },
+                    { text: "傷つく、認めてほしかった", type: "attention" },
+                    { text: "なぜ否定されたのか理由を知りたい", type: "analyst" },
+                    { text: "分かってもらえなくて残念", type: "idealist" }
+                ]
+            },
+            {
+                q: "買い物をするとき、何を基準に選びますか？",
+                options: [
+                    { text: "コスパや実用性", type: "commander" },
+                    { text: "流行っているか、人気があるか", type: "attention" },
+                    { text: "スペックや機能を比較検討", type: "analyst" },
+                    { text: "自分が本当に気に入るかどうか", type: "idealist" }
+                ]
+            },
+            {
+                q: "ストレスを感じやすいのはどんなとき？",
+                options: [
+                    { text: "思い通りに物事が進まないとき", type: "commander" },
+                    { text: "一人で孤立していると感じるとき", type: "attention" },
+                    { text: "非論理的なことを強いられるとき", type: "analyst" },
+                    { text: "自分の価値観を否定されるとき", type: "idealist" }
+                ]
+            },
+            {
+                q: "あなたにとって「成功」とは？",
+                options: [
+                    { text: "目標を達成し、影響力を持つこと", type: "commander" },
+                    { text: "多くの人に認められ、愛されること", type: "attention" },
+                    { text: "真理や本質を理解すること", type: "analyst" },
+                    { text: "自分らしい生き方を貫くこと", type: "idealist" }
+                ]
+            }
+        ];
+
+        const typeInfo = {
+            commander: {
+                name: "司令型",
+                subtitle: "リーダーシップの持ち主",
+                description: `
+                    <h3>司令型の特徴</h3>
+                    <p>司令型は、目標達成と結果を重視するリーダータイプです。物事を効率的に進め、周囲を引っ張っていく力があります。</p>
+                    <p>決断力があり、困難な状況でも冷静に判断を下すことができます。組織やチームをまとめる能力に長けており、責任感も強いです。</p>
+                `,
+                traits: [
+                    { title: "強み", content: "決断力、リーダーシップ、目標達成力、責任感" },
+                    { title: "弱み", content: "せっかち、独断的になりやすい、他者の感情に鈍感" },
+                    { title: "向いている役割", content: "マネージャー、経営者、プロジェクトリーダー" },
+                    { title: "相性の良いタイプ", content: "法則型（参謀として）、注目型（実行役として）" }
+                ],
+                color: "#e74c3c"
+            },
+            attention: {
+                name: "注目型",
+                subtitle: "ムードメーカーの持ち主",
+                description: `
+                    <h3>注目型の特徴</h3>
+                    <p>注目型は、人との繋がりと楽しさを重視するエンターテイナータイプです。場を盛り上げ、周囲を明るくする力があります。</p>
+                    <p>コミュニケーション能力が高く、人を惹きつける魅力を持っています。新しいことにも積極的にチャレンジし、周囲に刺激を与えます。</p>
+                `,
+                traits: [
+                    { title: "強み", content: "コミュニケーション力、人を惹きつける魅力、行動力、適応力" },
+                    { title: "弱み", content: "飽きっぽい、承認欲求が強い、深く考えない" },
+                    { title: "向いている役割", content: "営業、広報、エンターテイナー、接客業" },
+                    { title: "相性の良いタイプ", content: "司令型（導いてもらえる）、理想型（刺激し合える）" }
+                ],
+                color: "#f39c12"
+            },
+            analyst: {
+                name: "法則型",
+                subtitle: "分析力の持ち主",
+                description: `
+                    <h3>法則型の特徴</h3>
+                    <p>法則型は、論理と分析を重視する知性派タイプです。物事の本質を見抜き、システマティックに理解する力があります。</p>
+                    <p>データや事実に基づいて判断し、感情に流されない冷静さを持っています。専門知識を深めることに喜びを感じます。</p>
+                `,
+                traits: [
+                    { title: "強み", content: "論理的思考、分析力、客観性、専門性" },
+                    { title: "弱み", content: "理屈っぽい、感情表現が苦手、行動が遅い" },
+                    { title: "向いている役割", content: "研究者、エンジニア、アナリスト、コンサルタント" },
+                    { title: "相性の良いタイプ", content: "司令型（決断してもらえる）、理想型（深い議論ができる）" }
+                ],
+                color: "#3498db"
+            },
+            idealist: {
+                name: "理想型",
+                subtitle: "こだわりの持ち主",
+                description: `
+                    <h3>理想型の特徴</h3>
+                    <p>理想型は、自分なりの価値観とこだわりを重視する職人タイプです。独自の美意識や世界観を持ち、それを追求する力があります。</p>
+                    <p>妥協を許さない完璧主義的な面があり、自分の信じる道を進みます。クリエイティブな才能を発揮することが多いです。</p>
+                `,
+                traits: [
+                    { title: "強み", content: "こだわり、独創性、集中力、審美眼" },
+                    { title: "弱み", content: "頑固、協調性に欠ける、理想が高すぎる" },
+                    { title: "向いている役割", content: "クリエイター、職人、アーティスト、専門家" },
+                    { title: "相性の良いタイプ", content: "注目型（発信してもらえる）、法則型（理解し合える）" }
+                ],
+                color: "#27ae60"
+            }
+        };
+
+        let currentQuestion = 0;
+        let scores = { commander: 0, attention: 0, analyst: 0, idealist: 0 };
+
+        function startQuiz() {
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const q = questions[currentQuestion];
+            document.getElementById('question-number').textContent = `質問 ${currentQuestion + 1} / ${questions.length}`;
+            document.getElementById('question').textContent = q.q;
+            document.getElementById('progress').style.width = `${(currentQuestion / questions.length) * 100}%`;
+
+            const optionsContainer = document.getElementById('options');
+            optionsContainer.innerHTML = '';
+
+            const shuffledOptions = [...q.options].sort(() => Math.random() - 0.5);
+
+            shuffledOptions.forEach(option => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = option.text;
+                btn.onclick = () => selectOption(option.type);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function selectOption(type) {
+            scores[type]++;
+            currentQuestion++;
+
+            if (currentQuestion < questions.length) {
+                showQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+
+            const maxScore = Math.max(...Object.values(scores));
+            const resultType = Object.keys(scores).find(key => scores[key] === maxScore);
+            const info = typeInfo[resultType];
+
+            const resultTypeDiv = document.getElementById('result-type');
+            resultTypeDiv.style.background = info.color;
+            document.getElementById('result-title').textContent = info.name;
+            document.getElementById('result-subtitle').textContent = info.subtitle;
+
+            document.getElementById('result-description').innerHTML = info.description;
+
+            const traitsContainer = document.getElementById('traits');
+            traitsContainer.innerHTML = '';
+            info.traits.forEach(trait => {
+                const card = document.createElement('div');
+                card.className = 'trait-card';
+                card.innerHTML = `<h4>${trait.title}</h4><p>${trait.content}</p>`;
+                traitsContainer.appendChild(card);
+            });
+
+            const scoreBarsContainer = document.getElementById('score-bars');
+            scoreBarsContainer.innerHTML = '';
+            const totalQuestions = questions.length;
+
+            Object.keys(scores).forEach(type => {
+                const percentage = (scores[type] / totalQuestions) * 100;
+                scoreBarsContainer.innerHTML += `
+                    <div class="score-bar">
+                        <div class="score-label">
+                            <span>${typeInfo[type].name}</span>
+                            <span>${scores[type]}点</span>
+                        </div>
+                        <div class="score-track">
+                            <div class="score-fill ${type}" style="width: ${percentage}%"></div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function retry() {
+            currentQuestion = 0;
+            scores = { commander: 0, attention: 0, analyst: 0, idealist: 0 };
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('start-screen').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
